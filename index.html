@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Grand City RP — CEF UI</title>
+<style>
+  :root {
+    --glass: rgba(12, 18, 32, 0.72);
+    --glass-strong: rgba(10, 15, 28, 0.88);
+    --border: rgba(255, 255, 255, 0.16);
+    --accent: #38bdf8;
+    --gold: #facc15;
+    --green: #22c55e;
+    --red: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: transparent;
+    color: var(--text);
+  }
+
+  body.preview-bg {
+    background:
+      radial-gradient(circle at 20% 20%, rgba(56,189,248,0.18), transparent 45%),
+      linear-gradient(180deg, #1e293b 0%, #0f172a 55%, #090d16 100%);
+  }
+
+  /* ── TOP-RIGHT ROUNDED GLASS DOCK (Zero Joystick Conflict) ── */
+  .top-dock {
+    position: fixed;
+    top: 66px;
+    right: 16px;
+    display: flex;
+    gap: 8px;
+    z-index: 20;
+  }
+
+  .hud-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    transition: transform 0.12s ease, background 0.15s ease;
+    position: relative;
+  }
+
+  .hud-btn:active { transform: scale(0.92); }
+  .hud-btn.shop {
+    color: var(--gold);
+    border-color: rgba(250, 204, 21, 0.45);
+  }
+  .hud-btn svg { width: 21px; height: 21px; }
+
+  .hud-btn .badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 99px;
+    background: var(--red);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── LEFT MID-HIGH ACTION STACK (Well ABOVE Virtual Joystick) ── */
+  .left-dock {
+    position: fixed;
+    top: 192px;
+    left: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 20;
+  }
+
+  .left-dock .hud-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  /* ── BOTTOM-LEFT STATUS BAR (Above ReSA Watermark) ── */
+  .status-bar {
+    position: fixed;
+    bottom: 24px;
+    left: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px;
+    border-radius: 12px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    z-index: 15;
+  }
+
+  .status-brand { color: var(--gold); font-weight: 800; }
+  .status-sep { color: rgba(255,255,255,0.28); }
+  .status-zone {
+    color: #4ade80;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: var(--glass-strong);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    z-index: 99;
+    transition: transform 0.25s ease;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── SMARTPHONE FRAME (Right-Side Rounded iPhone-Style) ── */
+  .phone-wrap {
+    position: fixed;
+    right: 22px;
+    bottom: 28px;
+    display: none;
+    align-items: flex-start;
+    gap: 8px;
+    z-index: 50;
+    animation: phonePop 0.22s ease;
+  }
+  .phone-wrap.open { display: flex; }
+
+  @keyframes phonePop {
+    from { opacity: 0; transform: translateY(28px) scale(0.95); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .phone-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: #ef4444;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(239,68,68,0.45);
+    margin-top: 8px;
+  }
+
+  .phone {
+    width: 218px;
+    height: 412px;
+    border-radius: 34px;
+    border: 3px solid #2b3446;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255,255,255,0.18);
+    overflow: hidden;
+    position: relative;
+    background:
+      linear-gradient(180deg, rgba(15,23,42,0.45) 0%, rgba(124,45,18,0.35) 58%, rgba(15,23,42,0.88) 100%),
+      radial-gradient(circle at 50% 42%, #f97316 0%, #6366f1 42%, #0f172a 86%);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .phone-status {
+    height: 28px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 700;
+    position: relative;
+  }
+
+  .island {
+    width: 58px;
+    height: 16px;
+    background: #05070d;
+    border-radius: 99px;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: 6px;
+  }
+
+  /* Custom Swappable Logo Header */
+  .phone-logo {
+    padding: 8px 12px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .phone-logo img {
+    max-width: 112px;
+    max-height: 48px;
+    object-fit: contain;
+    filter: drop-shadow(0 3px 10px rgba(0,0,0,0.45));
+  }
+  .logo-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+  }
+  .logo-fallback .gc {
+    font-size: 24px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #fde047, #f59e0b 55%, #38bdf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 1px;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.5));
+  }
+  .logo-fallback .sub {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    color: #fff;
+    opacity: 0.92;
+  }
+
+  /* Phone App Grid */
+  .phone-body {
+    flex: 1;
+    padding: 6px 14px 8px;
+    overflow-y: auto;
+  }
+
+  .app-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px 10px;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    color: #fff;
+  }
+  .app:active .app-ico { transform: scale(0.9); }
+
+  .app-ico {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.35);
+    transition: transform 0.12s ease;
+    font-size: 20px;
+  }
+  .app span {
+    font-size: 9px;
+    font-weight: 600;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+    white-space: nowrap;
+  }
+
+  .c-cam   { background: linear-gradient(145deg, #475569, #1e293b); }
+  .c-gal   { background: linear-gradient(145deg, #f472b6, #a855f7, #38bdf8); }
+  .c-insta { background: linear-gradient(145deg, #f59e0b, #ec4899, #7c3aed); }
+  .c-veh   { background: linear-gradient(145deg, #3b82f6, #1d4ed8); }
+  .c-taxi  { background: linear-gradient(145deg, #facc15, #ca8a04); color: #111827; }
+  .c-ems   { background: linear-gradient(145deg, #fb7185, #e11d48); }
+  .c-fam   { background: linear-gradient(145deg, #4ade80, #16a34a); }
+  .c-ads   { background: linear-gradient(145deg, #60a5fa, #2563eb); }
+  .c-radio { background: linear-gradient(145deg, #fbbf24, #d97706); }
+
+  /* Inner Phone App View (GC Insta, Radio, Settings) */
+  .sub-view {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+  }
+  .sub-view.active { display: flex; }
+
+  .sub-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 800;
+    padding-bottom: 5px;
+    border-bottom: 1px solid rgba(255,255,255,0.16);
+  }
+  .sub-back {
+    background: rgba(255,255,255,0.14);
+    border: none;
+    color: #fff;
+    border-radius: 7px;
+    padding: 3px 8px;
+    font-size: 10px;
+    cursor: pointer;
+  }
+
+  .card {
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 8px;
+    font-size: 10px;
+    line-height: 1.35;
+  }
+  .card input {
+    width: 100%;
+    margin-top: 5px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(0,0,0,0.4);
+    color: #fff;
+    font-size: 10px;
+  }
+  .pill-btn {
+    margin-top: 6px;
+    width: 100%;
+    padding: 6px;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    color: #fff;
+    font-weight: 700;
+    font-size: 10px;
+    cursor: pointer;
+  }
+
+  /* Frosted Bottom Phone Dock */
+  .phone-dock {
+    margin: 0 10px 10px;
+    padding: 7px 10px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(14px);
+    display: flex;
+    justify-content: space-between;
+  }
+  .dock-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: none;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .d-call { background: #22c55e; }
+  .d-sms  { background: #3b82f6; }
+  .d-set  { background: #475569; }
+  .d-con  { background: #f59e0b; }
+
+  /* ── CENTER MODAL (Inventory / Menu) ── */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.55);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 60;
+  }
+  .modal-bg.open { display: flex; }
+
+  .modal {
+    width: min(520px, 90vw);
+    max-height: 82vh;
+    background: var(--glass-strong);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 14px;
+    box-shadow: 0 22px 60px rgba(0,0,0,0.65);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .inv-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .slot {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.05);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    position: relative;
+    cursor: pointer;
+  }
+  .slot span { font-size: 8px; color: var(--muted); margin-top: 2px; font-weight: 700; }
+  .slot b { position: absolute; top: 4px; left: 6px; font-size: 9px; color: #e2e8f0; }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .menu-tile {
+    padding: 12px 8px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .menu-tile:active { transform: scale(0.95); }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast">Grand City RP Ready</div>
+
+<!-- Left Compact Stack (Above Touch Joystick!) -->
+<div class="left-dock" id="leftDock">
+  <button class="hud-btn" title="Radio" onclick="openRadioQuick()">📻</button>
+  <button class="hud-btn" title="Camera" onclick="emitAction('cam')">📷</button>
+</div>
+
+<!-- Top-Right Rounded Glass Dock -->
+<div class="top-dock" id="topDock">
+  <button class="hud-btn shop" title="Shop" onclick="emitAction('shop')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+  </button>
+  <button class="hud-btn" title="Inventory" onclick="openModal('invModal')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+  </button>
+  <button class="hud-btn" title="Phone" onclick="togglePhone()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><line x1="12" y1="18" x2="12" y2="18.01"/></svg>
+  </button>
+  <button class="hud-btn" title="Menu" onclick="openModal('menuModal')">
+    <svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>
+    <span class="badge">1</span>
+  </button>
+</div>
+
+<!-- Bottom-Left Status Bar (Above ReSA Watermark) -->
+<div class="status-bar" id="statusBar">
+  <span class="status-brand">GRAND CITY RP | INDIA</span>
+  <span class="status-sep">•</span>
+  <span id="hudId">ID #0</span>
+  <span class="status-sep">•</span>
+  <span id="hudFreq">100 MHz</span>
+  <span class="status-sep">•</span>
+  <span class="status-zone" id="hudZone">🛡️ GREEN ZONE</span>
+</div>
+
+<!-- Rounded iPhone-Style Smartphone -->
+<div class="phone-wrap" id="phoneWrap">
+  <div class="phone">
+    <div class="phone-status">
+      <span id="phClock">19:54</span>
+      <div class="island"></div>
+      <span>5G ▮▮▮</span>
+    </div>
+
+    <!-- Custom Logo (auto-uses ./logo.png if present, else crisp GC emblem) -->
+    <div class="phone-logo">
+      <img id="customLogoImg" src="logo.png" alt="GC Logo" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='flex';" />
+      <div class="logo-fallback" id="logoFallback" style="display:none;">
+        <span class="gc">GC</span>
+        <span class="sub">GRAND CITY RP</span>
+      </div>
+    </div>
+
+    <div class="phone-body">
+      <!-- Home App Grid -->
+      <div class="app-grid" id="appHome">
+        <button class="app" onclick="emitAction('cam')"><div class="app-ico c-cam">📷</div><span>Camera</span></button>
+        <button class="app" onclick="showSub('subGallery')"><div class="app-ico c-gal">🌸</div><span>Gallery</span></button>
+        <button class="app" onclick="showSub('subInsta')"><div class="app-ico c-insta">📸</div><span>GC Insta</span></button>
+        <button class="app" onclick="emitAction('vehicles')"><div class="app-ico c-veh">🚗</div><span>Vehicles</span></button>
+        <button class="app" onclick="emitAction('taxi')"><div class="app-ico c-taxi">🚕</div><span>Taxi</span></button>
+        <button class="app" onclick="emitAction('ems')"><div class="app-ico c-ems">❤️</div><span>Health</span></button>
+        <button class="app" onclick="emitAction('orgs')"><div class="app-ico c-fam">👥</div><span>Family</span></button>
+        <button class="app" onclick="showSub('subAds')"><div class="app-ico c-ads">📣</div><span>Ads</span></button>
+        <button class="app" onclick="showSub('subRadio')"><div class="app-ico c-radio">📻</div><span>Radio</span></button>
+      </div>
+
+      <!-- GC Insta Mini Feed -->
+      <div class="sub-view" id="subInsta">
+        <div class="sub-head"><span>GC Insta</span><button class="sub-back" onclick="showHome()">Back</button></div>
+        <div class="card"><b>@Chiku_Love</b><br/>Welcome to Grand City RP! City Hall meetup at 9 PM.</div>
+        <div class="card"><b>Post Caption</b><input id="instaInput" placeholder="Write post..." /><button class="pill-btn" onclick="sendInsta()">Post to GC Insta</button></div>
+      </div>
+
+      <!-- Radio App (Open for Everyone incl. Civilians) -->
+      <div class="sub-view" id="subRadio">
+        <div class="sub-head"><span>Radio (All Players)</span><button class="sub-back" onclick="showHome()">Back</button></div>
+        <div class="card">Current: <b id="subFreqVal">100 MHz</b><input id="freqInput" type="number" min="1" max="999" placeholder="1 - 999 MHz" /><button class="pill-btn" onclick="setRadioFreq()">Tune Frequency</button></div>
+        <div class="card"><input id="radioMsgInput" placeholder="Radio message..." /><button class="pill-btn" onclick="sendRadioMsg()">Send Radio</button></div>
+      </div>
+
+      <!-- Ads App -->
+      <div class="sub-view" id="subAds">
+        <div class="sub-head"><span>City Ads</span><button class="sub-back" onclick="showHome()">Back</button></div>
+        <div class="card"><input id="adInput" placeholder="Sell car / house / event..." /><button class="pill-btn" onclick="sendAd()">Publish Ad</button></div>
+      </div>
+
+      <!-- Gallery App -->
+      <div class="sub-view" id="subGallery">
+        <div class="sub-head"><span>Gallery</span><button class="sub-back" onclick="showHome()">Back</button></div>
+        <div class="card">Screenshots ReSA /ss folder mein save hoti hain. Use Camera mode for clean shots!</div>
+      </div>
+
+      <!-- Settings App (Custom Logo URL Swap!) -->
+      <div class="sub-view" id="subSettings">
+        <div class="sub-head"><span>Settings</span><button class="sub-back" onclick="showHome()">Back</button></div>
+        <div class="card">
+          <b>Custom Logo URL</b>
+          <input id="logoUrlInput" placeholder="https://.../my-logo.png" />
+          <button class="pill-btn" onclick="applyCustomLogo()">Apply Logo</button>
+        </div>
+        <button class="pill-btn" onclick="emitAction('hud_toggle')">Toggle Classic HUD</button>
+        <button class="pill-btn" onclick="emitAction('save')">Save Account Data</button>
+      </div>
+    </div>
+
+    <div class="phone-dock">
+      <button class="dock-ico d-call" onclick="emitAction('call911')" title="911">📞</button>
+      <button class="dock-ico d-sms" onclick="showSub('subInsta')" title="Feed">💬</button>
+      <button class="dock-ico d-set" onclick="showSub('subSettings')" title="Settings">⚙️</button>
+      <button class="dock-ico d-con" onclick="emitAction('stats')" title="Profile">👤</button>
+    </div>
+  </div>
+  <button class="phone-close" onclick="togglePhone(false)">×</button>
+</div>
+
+<!-- Inventory Modal -->
+<div class="modal-bg" id="invModal" onclick="if(event.target===this)closeModal('invModal')">
+  <div class="modal">
+    <div class="modal-head"><span>🎒 Inventory — Grand City RP</span><button class="sub-back" onclick="closeModal('invModal')">Close</button></div>
+    <div class="inv-grid">
+      <div class="slot" onclick="emitAction('item_food')"><b>5</b>🍔<span>Burger</span></div>
+      <div class="slot" onclick="emitAction('item_water')"><b>5</b>💧<span>Water</span></div>
+      <div class="slot" onclick="emitAction('item_medkit')"><b>2</b>🩹<span>Medkit</span></div>
+      <div class="slot" onclick="emitAction('item_repair')"><b>1</b>🧰<span>Repair</span></div>
+      <div class="slot" onclick="openRadioQuick();closeModal('invModal')"><b>1</b>📻<span>Radio</span></div>
+      <div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div><div class="slot"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Menu Modal -->
+<div class="modal-bg" id="menuModal" onclick="if(event.target===this)closeModal('menuModal')">
+  <div class="modal">
+    <div class="modal-head"><span>⚡ Grand City Menu</span><button class="sub-back" onclick="closeModal('menuModal')">Close</button></div>
+    <div class="menu-grid">
+      <button class="menu-tile" onclick="closeModal('menuModal');emitAction('stats')">👤 Profile</button>
+      <button class="menu-tile" onclick="closeModal('menuModal');emitAction('gps')">📍 GPS Map</button>
+      <button class="menu-tile" onclick="closeModal('menuModal');emitAction('orgs')">👥 Orgs</button>
+      <button class="menu-tile" onclick="closeModal('menuModal');emitAction('vehicles')">🚗 Vehicles</button>
+      <button class="menu-tile" onclick="closeModal('menuModal');emitAction('save')">💾 Save Data</button>
+      <button class="menu-tile" onclick="closeModal('menuModal');emitAction('apanel')">👑 Owner Panel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const inCef = typeof window.cef !== 'undefined' && typeof window.cef.emit === 'function';
+  if (!inCef) document.body.classList.add('preview-bg');
+
+  let state = { id: 0, freq: 100, zone: 'GREEN ZONE', phoneOpen: false };
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function cefEmit(evt, payload = '') {
+    if (inCef) window.cef.emit(evt, String(payload));
+  }
+
+  function emitAction(action) {
+    cefEmit('gc:action', action);
+    if (!inCef) toast('Action: ' + action);
+  }
+
+  function togglePhone(force) {
+    state.phoneOpen = typeof force === 'boolean' ? force : !state.phoneOpen;
+    document.getElementById('phoneWrap').classList.toggle('open', state.phoneOpen);
+    showHome();
+    cefEmit('gc:phone_state', state.phoneOpen ? '1' : '0');
+  }
+
+  function showHome() {
+    document.getElementById('appHome').style.display = 'grid';
+    document.querySelectorAll('.sub-view').forEach(v => v.classList.remove('active'));
+  }
+
+  function showSub(id) {
+    document.getElementById('appHome').style.display = 'none';
+    document.querySelectorAll('.sub-view').forEach(v => v.classList.remove('active'));
+    const el = document.getElementById(id);
+    if (el) el.classList.add('active');
+  }
+
+  function openRadioQuick() {
+    togglePhone(true);
+    showSub('subRadio');
+  }
+
+  function setRadioFreq() {
+    const v = parseInt(document.getElementById('freqInput').value, 10);
+    if (!v || v < 1 || v > 999) return toast('Frequency 1–999 MHz honi chahiye!');
+    state.freq = v;
+    updateHudDom();
+    cefEmit('gc:radio_freq', v);
+    toast('Radio tuned: ' + v + ' MHz');
+  }
+
+  function sendRadioMsg() {
+    const txt = document.getElementById('radioMsgInput').value.trim();
+    if (!txt) return;
+    document.getElementById('radioMsgInput').value = '';
+    cefEmit('gc:radio_msg', txt);
+    if (!inCef) toast('[R ' + state.freq + ' MHz] ' + txt);
+  }
+
+  function sendInsta() {
+    const txt = document.getElementById('instaInput').value.trim();
+    if (!txt) return;
+    document.getElementById('instaInput').value = '';
+    cefEmit('gc:insta_post', txt);
+    toast('Posted on GC Insta!');
+  }
+
+  function sendAd() {
+    const txt = document.getElementById('adInput').value.trim();
+    if (!txt) return;
+    document.getElementById('adInput').value = '';
+    cefEmit('gc:city_ad', txt);
+    toast('Ad published!');
+  }
+
+  function applyCustomLogo() {
+    const url = document.getElementById('logoUrlInput').value.trim();
+    if (!url) return;
+    const img = document.getElementById('customLogoImg');
+    img.style.display = 'block';
+    document.getElementById('logoFallback').style.display = 'none';
+    img.src = url;
+    try { localStorage.setItem('gc_logo_url', url); } catch (e) {}
+    toast('Custom logo updated!');
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add('open'); }
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  function updateHudDom() {
+    document.getElementById('hudId').textContent = 'ID #' + state.id;
+    document.getElementById('hudFreq').textContent = state.freq + ' MHz';
+    document.getElementById('subFreqVal').textContent = state.freq + ' MHz';
+    document.getElementById('hudZone').textContent = '🛡️ ' + state.zone;
+  }
+
+  // Saved custom logo restore
+  try {
+    const savedLogo = localStorage.getItem('gc_logo_url');
+    if (savedLogo) {
+      document.getElementById('customLogoImg').src = savedLogo;
+    }
+  } catch (e) {}
+
+  // Live clock
+  function tickClock() {
+    const d = new Date();
+    document.getElementById('phClock').textContent =
+      String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  }
+  tickClock();
+  setInterval(tickClock, 15000);
+
+  // Server -> Browser events (samp-cef)
+  if (inCef && typeof window.cef.on === 'function') {
+    window.cef.on('gc:hud_update', (id, freq, zone) => {
+      state.id = id;
+      state.freq = freq;
+      if (zone) state.zone = zone;
+      updateHudDom();
+    });
+    window.cef.on('gc:phone_open', (open) => {
+      togglePhone(open === '1' || open === true || open === 1);
+    });
+    window.cef.on('gc:toast', (msg) => toast(msg));
+  }
+</script>
+</body>
+</html>
